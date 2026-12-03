@@ -16,6 +16,11 @@ SEARCH_SCRIPT_PATH = (
     / "search_process.sh"
 )
 
+TERMINATE_SCRIPT_PATH = (
+    Path(__file__).resolve().parent
+    / "scripts"
+    / "terminate_process.sh"
+)
 
 def get_processes():
     """
@@ -146,4 +151,52 @@ def search_processes(process_name):
     except (ValueError, OSError) as error:
         raise RuntimeError(
             f"Unable to search processes: {error}"
+        )
+
+def terminate_process(pid):
+    """
+    Request graceful termination of a process using SIGTERM.
+
+    Args:
+        pid (int): Process ID to terminate.
+
+    Returns:
+        dict: Result containing PID, success status, and message.
+
+    Raises:
+        ValueError: If PID is invalid.
+        RuntimeError: If the termination request fails.
+    """
+
+    # Validate PID.
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError("PID must be a positive integer.")
+
+    try:
+        result = subprocess.run(
+            ["bash", str(TERMINATE_SCRIPT_PATH), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
+
+        if result.returncode != 0:
+            error_message = result.stderr.strip()
+
+            raise RuntimeError(
+                error_message or "Process termination request failed."
+            )
+
+        return {
+            "pid": pid,
+            "success": True,
+            "message": result.stdout.strip()
+        }
+
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Process termination script timed out.")
+
+    except OSError as error:
+        raise RuntimeError(
+            f"Unable to execute termination script: {error}"
         )

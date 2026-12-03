@@ -2,9 +2,14 @@
 Process Control Module
 """
 
-from .process_control import get_all_processes, find_processes
+from .process_control import (
+    get_all_processes,
+    find_processes,
+    stop_process
+)
 
 __all__ = [
     "get_all_processes",
-    "find_processes"
+    "find_processes",
+    "stop_process"
 ]

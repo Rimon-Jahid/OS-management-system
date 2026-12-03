@@ -6,7 +6,11 @@ this file to access process management functionality.
 """
 
 from .process_manager import get_processes, search_processes
-
+from .process_manager import (
+    get_processes,
+    search_processes,
+    terminate_process
+)
 
 def get_all_processes():
     """
@@ -29,3 +33,15 @@ def find_processes(process_name):
         list: Matching process information.
     """
     return search_processes(process_name)
+
+def stop_process(pid):
+    """
+    Request graceful termination of a process.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Termination request result.
+    """
+    return terminate_process(pid)
