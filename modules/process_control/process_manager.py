@@ -22,6 +22,12 @@ TERMINATE_SCRIPT_PATH = (
     / "terminate_process.sh"
 )
 
+DETAILS_SCRIPT_PATH = (
+    Path(__file__).resolve().parent
+    / "scripts"
+    / "get_process_details.sh"
+)
+
 def get_processes():
     """
     Retrieve process information by executing the Bash script.
@@ -199,4 +205,55 @@ def terminate_process(pid):
     except OSError as error:
         raise RuntimeError(
             f"Unable to execute termination script: {error}"
+        )
+def get_process_details(pid):
+    """
+    Retrieve detailed information about a process.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Detailed process information.
+    """
+
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError("PID must be a positive integer.")
+
+    try:
+        result = subprocess.run(
+            ["bash", str(DETAILS_SCRIPT_PATH), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+
+        fields = result.stdout.strip().split("|")
+
+        if len(fields) != 11:
+            raise RuntimeError("Invalid process details received.")
+
+        return {
+            "pid": int(fields[0].strip()),
+            "ppid": int(fields[1].strip()),
+            "user": fields[2].strip(),
+            "status": fields[3].strip(),
+            "cpu_percent": float(fields[4].strip()),
+            "memory_percent": float(fields[5].strip()),
+            "virtual_memory_kb": int(fields[6].strip()),
+            "resident_memory_kb": int(fields[7].strip()),
+            "start_time": fields[8].strip(),
+            "elapsed_time": fields[9].strip(),
+            "command": fields[10].strip()
+        }
+
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Process details script timed out.")
+
+    except (ValueError, OSError) as error:
+        raise RuntimeError(
+            f"Unable to retrieve process details: {error}"
         )

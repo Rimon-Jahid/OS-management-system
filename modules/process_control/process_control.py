@@ -5,11 +5,11 @@ Other modules, including the Dashboard, should use
 this file to access process management functionality.
 """
 
-from .process_manager import get_processes, search_processes
 from .process_manager import (
     get_processes,
     search_processes,
-    terminate_process
+    terminate_process,
+    get_process_details
 )
 
 def get_all_processes():
@@ -45,3 +45,15 @@ def stop_process(pid):
         dict: Termination request result.
     """
     return terminate_process(pid)
+
+def get_process_info(pid):
+    """
+    Retrieve detailed information about a process.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Detailed process information.
+    """
+    return get_process_details(pid)
