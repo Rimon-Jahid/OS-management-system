@@ -7,7 +7,9 @@ from .process_control import (
     find_processes,
     stop_process,
     get_process_info,
-    monitor_process_usage
+    monitor_process_usage,
+    suspend_process_by_id,
+    resume_process_by_id
 )
 
 __all__ = [
@@ -15,5 +17,7 @@ __all__ = [
     "find_processes",
     "stop_process",
     "get_process_info",
-    "monitor_process_usage"
+    "monitor_process_usage",
+    "suspend_process_by_id",
+    "resume_process_by_id"
 ]

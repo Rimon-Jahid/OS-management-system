@@ -34,6 +34,18 @@ MONITOR_SCRIPT_PATH = (
     / "monitor_process.sh"
 )
 
+SUSPEND_SCRIPT_PATH = (
+    Path(__file__).resolve().parent
+    / "scripts"
+    / "suspend_process.sh"
+)
+
+RESUME_SCRIPT_PATH = (
+    Path(__file__).resolve().parent
+    / "scripts"
+    / "resume_process.sh"
+)
+
 def get_processes():
     """
     Retrieve process information by executing the Bash script.
@@ -320,4 +332,81 @@ def monitor_process(pid, interval=1):
     except (ValueError, OSError) as error:
         raise RuntimeError(
             f"Unable to monitor process: {error}"
+        )
+
+def suspend_process(pid):
+    """
+    Suspend a running process using SIGSTOP.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Suspension result.
+    """
+
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError("PID must be a positive integer.")
+
+    try:
+        result = subprocess.run(
+            ["bash", str(SUSPEND_SCRIPT_PATH), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+
+        return {
+            "pid": pid,
+            "message": result.stdout.strip()
+        }
+
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Process suspension script timed out.")
+
+    except OSError as error:
+        raise RuntimeError(
+            f"Unable to suspend process: {error}"
+        )
+
+
+def resume_process(pid):
+    """
+    Resume a suspended process using SIGCONT.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Resumption result.
+    """
+
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError("PID must be a positive integer.")
+
+    try:
+        result = subprocess.run(
+            ["bash", str(RESUME_SCRIPT_PATH), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+
+        return {
+            "pid": pid,
+            "message": result.stdout.strip()
+        }
+
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Process resumption script timed out.")
+
+    except OSError as error:
+        raise RuntimeError(
+            f"Unable to resume process: {error}"
         )

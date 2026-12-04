@@ -10,7 +10,9 @@ from .process_manager import (
     search_processes,
     terminate_process,
     get_process_details,
-    monitor_process
+    monitor_process,
+    suspend_process,
+    resume_process
 )
 
 def get_all_processes():
@@ -71,3 +73,28 @@ def monitor_process_usage(pid, interval=1):
         dict: Process resource usage information.
     """
     return monitor_process(pid, interval)
+
+def suspend_process_by_id(pid):
+    """
+    Suspend a process.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Suspension result.
+    """
+    return suspend_process(pid)
+
+
+def resume_process_by_id(pid):
+    """
+    Resume a suspended process.
+
+    Args:
+        pid (int): Process ID.
+
+    Returns:
+        dict: Resumption result.
+    """
+    return resume_process(pid)
