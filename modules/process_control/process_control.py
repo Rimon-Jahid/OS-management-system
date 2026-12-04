@@ -9,7 +9,8 @@ from .process_manager import (
     get_processes,
     search_processes,
     terminate_process,
-    get_process_details
+    get_process_details,
+    monitor_process
 )
 
 def get_all_processes():
@@ -57,3 +58,16 @@ def get_process_info(pid):
         dict: Detailed process information.
     """
     return get_process_details(pid)
+
+def monitor_process_usage(pid, interval=1):
+    """
+    Monitor CPU and memory usage of a process.
+
+    Args:
+        pid (int): Process ID.
+        interval (int): Sampling interval in seconds.
+
+    Returns:
+        dict: Process resource usage information.
+    """
+    return monitor_process(pid, interval)

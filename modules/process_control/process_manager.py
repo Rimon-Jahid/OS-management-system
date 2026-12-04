@@ -28,6 +28,12 @@ DETAILS_SCRIPT_PATH = (
     / "get_process_details.sh"
 )
 
+MONITOR_SCRIPT_PATH = (
+    Path(__file__).resolve().parent
+    / "scripts"
+    / "monitor_process.sh"
+)
+
 def get_processes():
     """
     Retrieve process information by executing the Bash script.
@@ -256,4 +262,62 @@ def get_process_details(pid):
     except (ValueError, OSError) as error:
         raise RuntimeError(
             f"Unable to retrieve process details: {error}"
+        )
+
+def monitor_process(pid, interval=1):
+    """
+    Monitor CPU and memory usage of a process.
+
+    Args:
+        pid (int): Process ID.
+        interval (int): CPU sampling interval in seconds.
+
+    Returns:
+        dict: Process resource usage information.
+    """
+
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        raise ValueError("PID must be a positive integer.")
+
+    if isinstance(interval, bool) or not isinstance(interval, int):
+        raise ValueError("Interval must be an integer.")
+
+    if not 1 <= interval <= 10:
+        raise ValueError("Interval must be between 1 and 10 seconds.")
+
+    try:
+        result = subprocess.run(
+            [
+                "bash",
+                str(MONITOR_SCRIPT_PATH),
+                str(pid),
+                str(interval)
+            ],
+            capture_output=True,
+            text=True,
+            timeout=interval + 10
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+
+        fields = result.stdout.strip().split("|")
+
+        if len(fields) != 5:
+            raise RuntimeError("Invalid monitoring data received.")
+
+        return {
+            "pid": int(fields[0]),
+            "cpu_percent": float(fields[1]),
+            "memory_percent": float(fields[2]),
+            "resident_memory_kb": int(fields[3]),
+            "virtual_memory_kb": int(fields[4])
+        }
+
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Process monitoring script timed out.")
+
+    except (ValueError, OSError) as error:
+        raise RuntimeError(
+            f"Unable to monitor process: {error}"
         )
