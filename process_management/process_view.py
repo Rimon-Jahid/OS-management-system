@@ -1,0 +1,211 @@
+
+import customtkinter as ctk
+from process_management.process_data import get_processes
+
+
+class ProcessManagementFrame(ctk.CTkFrame):
+
+    def __init__(self, parent):
+        super().__init__(parent)
+
+        self.processes = []
+
+        
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(3, weight=1)
+
+        
+        self.title = ctk.CTkLabel(
+            self,
+            text="Process Management",
+            font=("Arial", 26, "bold")
+        )
+        self.title.grid(
+            row=0, column=0,
+            padx=20, pady=15, sticky="w"
+        )
+
+        
+        self.counter = ctk.CTkLabel(
+            self,
+            text="Total Processes: 0",
+            font=("Arial", 15)
+        )
+        self.counter.grid(
+            row=1, column=0,
+            padx=20, pady=5, sticky="w"
+        )
+
+       
+        self.control_frame = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
+
+        self.control_frame.grid(
+            row=2, column=0,
+            padx=20, pady=10, sticky="ew"
+        )
+
+        self.control_frame.grid_columnconfigure(
+            0, weight=1
+        )
+
+       
+        self.search_entry = ctk.CTkEntry(
+            self.control_frame,
+            placeholder_text="Search by PID or process name..."
+        )
+
+        self.search_entry.grid(
+            row=0, column=0,
+            padx=(0, 10), sticky="ew"
+        )
+
+        self.search_entry.bind(
+            "<KeyRelease>",
+            self.search_process
+        )
+
+        
+        self.refresh_button = ctk.CTkButton(
+            self.control_frame,
+            text="Refresh",
+            width=100,
+            command=self.refresh_processes
+        )
+
+        self.refresh_button.grid(
+            row=0, column=1, padx=5
+        )
+
+       
+        self.table_frame = ctk.CTkScrollableFrame(
+            self,
+            label_text="Running Processes"
+        )
+
+        self.table_frame.grid(
+            row=3, column=0,
+            padx=20, pady=10,
+            sticky="nsew"
+        )
+
+        self.table_frame.grid_columnconfigure(
+            (0, 1, 2, 3, 4, 5),
+            weight=1
+        )
+
+        
+        self.details_label = ctk.CTkLabel(
+            self,
+            text="Select a process to view its details.",
+            font=("Arial", 13)
+        )
+
+        self.details_label.grid(
+            row=4, column=0,
+            padx=20, pady=15, sticky="w"
+        )
+
+        
+        self.refresh_processes()
+
+   
+    def refresh_processes(self):
+
+        self.processes = get_processes()
+
+        self.counter.configure(
+            text=f"Total Processes: {len(self.processes)}"
+        )
+
+        self.display_processes(self.processes)
+
+   
+    def display_processes(self, processes):
+
+        for widget in self.table_frame.winfo_children():
+            widget.destroy()
+
+        headings = [
+            "PID", "NAME", "USER",
+            "CPU %", "MEMORY %", "STATUS"
+        ]
+
+        for column, heading in enumerate(headings):
+
+            label = ctk.CTkLabel(
+                self.table_frame,
+                text=heading,
+                font=("Arial", 12, "bold")
+            )
+
+            label.grid(
+                row=0, column=column,
+                padx=8, pady=10, sticky="w"
+            )
+
+        for row_number, process in enumerate(
+            processes, start=1
+        ):
+
+            values = [
+                process["pid"],
+                process["name"],
+                process["user"],
+                process["cpu"],
+                process["memory"],
+                process["status"]
+            ]
+
+            for column, value in enumerate(values):
+
+                label = ctk.CTkLabel(
+                    self.table_frame,
+                    text=str(value),
+                    font=("Arial", 11)
+                )
+
+                label.grid(
+                    row=row_number,
+                    column=column,
+                    padx=8, pady=6, sticky="w"
+                )
+
+                label.bind(
+                    "<Button-1>",
+                    lambda event, p=process:
+                    self.show_details(p)
+                )
+
+    
+    def search_process(self, event=None):
+
+        search_text = (
+            self.search_entry.get().lower().strip()
+        )
+
+        filtered_processes = [
+            process for process in self.processes
+            if search_text in process["pid"].lower()
+            or search_text in process["name"].lower()
+        ]
+
+        self.display_processes(filtered_processes)
+
+    
+    def show_details(self, process):
+
+        details = (
+            f"PID: {process['pid']} | "
+            f"Name: {process['name']} | "
+            f"User: {process['user']} | "
+            f"CPU: {process['cpu']}% | "
+            f"Memory: {process['memory']}% | "
+            f"Status: {process['status']}"
+        )
+
+        self.details_label.configure(
+            text=details
+        )
