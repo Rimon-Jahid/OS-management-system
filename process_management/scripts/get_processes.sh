@@ -3,8 +3,12 @@
 
 printf "PID\tNAME\tUSER\tCPU\tMEMORY\tSTATUS\n"
 
-ps -eo pid=,comm=,user=,pcpu=,pmem=,stat= --sort=-pcpu |
-awk 'BEGIN { OFS="\t" }
+ps -eo pid=,comm=,euser:32=,pcpu=,pmem=,stat= --sort=-pcpu |
+awk '
+BEGIN {
+    OFS = "\t"
+}
+
 {
     pid = $1
     name = $2
@@ -14,4 +18,6 @@ awk 'BEGIN { OFS="\t" }
     status = $6
 
     print pid, name, user, cpu, memory, status
-}'
+}
+'
+

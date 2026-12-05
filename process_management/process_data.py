@@ -13,16 +13,16 @@ SCRIPT_PATH = (
 
 
 def get_processes():
+
     try:
-        
         result = subprocess.run(
             ["bash", str(SCRIPT_PATH)],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            timeout=10
         )
 
-        
         reader = csv.DictReader(
             io.StringIO(result.stdout),
             delimiter="\t"
@@ -31,6 +31,10 @@ def get_processes():
         processes = []
 
         for row in reader:
+
+            if not row.get("PID"):
+                continue
+
             processes.append({
                 "pid": row["PID"].strip(),
                 "name": row["NAME"].strip(),
@@ -42,6 +46,10 @@ def get_processes():
 
         return processes
 
+    except subprocess.TimeoutExpired:
+        print("Error: Process script took too long.")
+        return []
+
     except subprocess.CalledProcessError as error:
         print("Bash script error:", error.stderr)
         return []
@@ -49,3 +57,4 @@ def get_processes():
     except Exception as error:
         print("Error:", error)
         return []
+
