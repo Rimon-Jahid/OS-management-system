@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Process Control Module
-# Purpose: Search running processes by name
-
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then

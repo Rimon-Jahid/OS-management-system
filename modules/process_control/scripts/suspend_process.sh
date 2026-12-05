@@ -1,6 +1,4 @@
 #!/bin/bash
-# Process Control Module
-# Purpose: Suspend a running process.
 
 set -euo pipefail
 
@@ -11,14 +9,21 @@ fi
 
 pid="$1"
 
-if ! [[ "$pid" =~ ^[0-9]+$ ]] || [ "$((10#$pid))" -eq 0 ]; then
+if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
     echo "Error: PID must be a positive integer." >&2
     exit 1
 fi
 
-pid=$((10#$pid))
+while [[ "$pid" == 0* && "$pid" != "0" ]]; do
+    pid="${pid#0}"
+done
 
-if [ "$pid" -eq 1 ] || [ "$pid" -eq "$$" ] || [ "$pid" -eq "$PPID" ]; then
+if [ "$pid" = "0" ]; then
+    echo "Error: PID must be a positive integer." >&2
+    exit 1
+fi
+
+if [ "$pid" = "1" ] || [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ]; then
     echo "Error: Cannot suspend a protected process." >&2
     exit 1
 fi
