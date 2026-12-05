@@ -1,4 +1,3 @@
-"""Shared styling and safe Bash-script helpers for all NEXUS pages."""
 import subprocess
 from pathlib import Path
 import customtkinter as ctk

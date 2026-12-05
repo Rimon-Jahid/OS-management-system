@@ -1,29 +1,39 @@
-#!/usr/bin/env bash
-# Read-only diagnostics. No cleanup, package installation or configuration changes.
-set -u
-action="${1:-diagnostics}"
-case "$action" in
-  diagnostics)
-    printf 'SYSTEM DIAGNOSTICS\n==================\n'
-    printf 'Date: '; date
-    printf 'Host: '; hostname
-    printf 'Kernel: '; uname -a
-    printf '\nUptime and load:\n'; uptime 2>&1 || true
-    printf '\nDisk usage:\n'; df -h 2>&1 || true
-    ;;
-  storage)
-    printf 'STORAGE OVERVIEW\n================\n'
-    df -h 2>&1 || true
-    ;;
-  network)
-    printf 'NETWORK OVERVIEW\n=================\n'
-    if command -v ip >/dev/null 2>&1; then
-      ip -brief address 2>&1 || true
-    elif command -v ifconfig >/dev/null 2>&1; then
-      ifconfig 2>&1 || true
+
+#!/bin/bash
+
+OS=$(uname)
+
+if [ "$OS" = "Linux" ]; then
+
+    if [ "$1" = "status" ]; then
+        if [ -z "$2" ]; then
+            echo "Please enter a service name"
+        else
+            systemctl status "$2" --no-pager
+        fi
     else
-      echo 'No supported network inspection command found.'
+        echo "Operating System: Ubuntu"
+        echo "----------------------------"
+        echo "Available Services:"
+        systemctl list-units --type=service --all --no-pager
     fi
-    ;;
-  *) echo 'Usage: system_management.sh {diagnostics|storage|network}' >&2; exit 2 ;;
-esac
+
+elif [ "$OS" = "Darwin" ]; then
+
+    if [ "$1" = "status" ]; then
+        if [ -z "$2" ]; then
+            echo "Please enter a service name"
+        else
+            launchctl list | grep "$2"
+        fi
+    else
+        echo "Operating System: macOS"
+        echo "----------------------------"
+        echo "Available Services:"
+        launchctl list
+    fi
+
+else
+    echo "Unsupported Operating System"
+fi
+
