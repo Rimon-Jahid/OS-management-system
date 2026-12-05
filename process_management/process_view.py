@@ -10,6 +10,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
 
         self.processes = []
         self.selected_process = None
+        self.current_sort = "Sort by CPU"
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(3, weight=1)
@@ -46,9 +47,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             padx=20, pady=10, sticky="ew"
         )
 
-        self.control_frame.grid_columnconfigure(
-            0, weight=1
-        )
+        self.control_frame.grid_columnconfigure(0, weight=1)
 
         # Search
         self.search_entry = ctk.CTkEntry(
@@ -73,8 +72,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             command=self.refresh_processes
         )
         self.refresh_button.grid(
-            row=0, column=1,
-            padx=5
+            row=0, column=1, padx=5
         )
 
         # Sorting dropdown
@@ -88,9 +86,10 @@ class ProcessManagementFrame(ctk.CTkFrame):
             command=self.sort_processes
         )
         self.sort_option.grid(
-            row=0, column=2,
-            padx=5
+            row=0, column=2, padx=5
         )
+
+        self.sort_option.set("Sort by CPU")
 
         # Process table
         self.table_frame = ctk.CTkScrollableFrame(
@@ -121,10 +120,10 @@ class ProcessManagementFrame(ctk.CTkFrame):
             sticky="w"
         )
 
-        
+        # Initial process loading
         self.refresh_processes()
 
-        # Start automatic refresh
+        # Automatic refresh
         self.after(5000, self.auto_refresh)
 
     # Refresh process information
@@ -158,11 +157,8 @@ class ProcessManagementFrame(ctk.CTkFrame):
             )
 
             label.grid(
-                row=0,
-                column=column,
-                padx=8,
-                pady=10,
-                sticky="w"
+                row=0, column=column,
+                padx=8, pady=10, sticky="w"
             )
 
         for row_number, process in enumerate(processes, start=1):
@@ -185,11 +181,8 @@ class ProcessManagementFrame(ctk.CTkFrame):
                 )
 
                 label.grid(
-                    row=row_number,
-                    column=column,
-                    padx=8,
-                    pady=6,
-                    sticky="w"
+                    row=row_number, column=column,
+                    padx=8, pady=6, sticky="w"
                 )
 
                 label.bind(
@@ -200,9 +193,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
     # Search process by PID or name
     def search_process(self, event=None):
 
-        search_text = (
-            self.search_entry.get().lower().strip()
-        )
+        search_text = self.search_entry.get().lower().strip()
 
         filtered_processes = [
             process for process in self.processes
@@ -210,7 +201,10 @@ class ProcessManagementFrame(ctk.CTkFrame):
             or search_text in process["name"].lower()
         ]
 
-        self.display_processes(filtered_processes)
+        # Apply current sorting after searching
+        sorted_processes = self.apply_sorting(filtered_processes)
+
+        self.display_processes(sorted_processes)
 
     # Show selected process details
     def show_details(self, process):
@@ -226,40 +220,43 @@ class ProcessManagementFrame(ctk.CTkFrame):
             f"Status: {process['status']}"
         )
 
-        self.details_label.configure(
-            text=details
-        )
+        self.details_label.configure(text=details)
 
-    # Sort processes
-    def sort_processes(self, choice):
+    # Apply selected sorting
+    def apply_sorting(self, processes):
 
-        if choice == "Sort by CPU":
+        if self.current_sort == "Sort by CPU":
 
-            sorted_processes = sorted(
-                self.processes,
+            return sorted(
+                processes,
                 key=lambda p: float(p["cpu"]),
                 reverse=True
             )
 
-        elif choice == "Sort by Memory":
+        elif self.current_sort == "Sort by Memory":
 
-            sorted_processes = sorted(
-                self.processes,
+            return sorted(
+                processes,
                 key=lambda p: float(p["memory"]),
                 reverse=True
             )
 
-        elif choice == "Sort by PID":
+        elif self.current_sort == "Sort by PID":
 
-            sorted_processes = sorted(
-                self.processes,
+            return sorted(
+                processes,
                 key=lambda p: int(p["pid"])
             )
 
-        else:
-            sorted_processes = self.processes
+        return processes
 
-        self.display_processes(sorted_processes)
+    # Sort processes
+    def sort_processes(self, choice):
+
+        self.current_sort = choice
+
+      
+        self.search_process()
 
     # refresh every 5 seconds
     def auto_refresh(self):
