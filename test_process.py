@@ -1,4 +1,4 @@
-from process_management.process_data import get_processes
+from process_management.process_management import get_processes
 
 processes = get_processes()
 
