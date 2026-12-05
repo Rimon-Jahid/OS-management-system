@@ -9,3 +9,6 @@ venv/
 # IDE files
 .vscode/
 .idea/
+.venv/
+__pycache__/
+*.py[cod]
