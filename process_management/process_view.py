@@ -1,5 +1,4 @@
 
-
 import customtkinter as ctk
 from process_management.process_data import get_processes
 
@@ -10,11 +9,12 @@ class ProcessManagementFrame(ctk.CTkFrame):
         super().__init__(parent)
 
         self.processes = []
+        self.selected_process = None
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(3, weight=1)
 
-        
+        # Title
         self.title = ctk.CTkLabel(
             self,
             text="Process Management",
@@ -25,7 +25,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             padx=20, pady=15, sticky="w"
         )
 
-       
+        # Process counter
         self.counter = ctk.CTkLabel(
             self,
             text="Total Processes: 0",
@@ -36,17 +36,21 @@ class ProcessManagementFrame(ctk.CTkFrame):
             padx=20, pady=5, sticky="w"
         )
 
-        
+        # Control frame
         self.control_frame = ctk.CTkFrame(
-            self, fg_color="transparent"
+            self,
+            fg_color="transparent"
         )
         self.control_frame.grid(
             row=2, column=0,
             padx=20, pady=10, sticky="ew"
         )
-        self.control_frame.grid_columnconfigure(0, weight=1)
 
-        
+        self.control_frame.grid_columnconfigure(
+            0, weight=1
+        )
+
+        # Search
         self.search_entry = ctk.CTkEntry(
             self.control_frame,
             placeholder_text="Search by PID or process name..."
@@ -55,11 +59,13 @@ class ProcessManagementFrame(ctk.CTkFrame):
             row=0, column=0,
             padx=(0, 10), sticky="ew"
         )
+
         self.search_entry.bind(
-            "<KeyRelease>", self.search_process
+            "<KeyRelease>",
+            self.search_process
         )
 
-        
+        # Refresh button
         self.refresh_button = ctk.CTkButton(
             self.control_frame,
             text="Refresh",
@@ -67,10 +73,11 @@ class ProcessManagementFrame(ctk.CTkFrame):
             command=self.refresh_processes
         )
         self.refresh_button.grid(
-            row=0, column=1, padx=5
+            row=0, column=1,
+            padx=5
         )
 
-       
+        # Sorting dropdown
         self.sort_option = ctk.CTkOptionMenu(
             self.control_frame,
             values=[
@@ -85,7 +92,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             padx=5
         )
 
-       
+        # Process table
         self.table_frame = ctk.CTkScrollableFrame(
             self,
             label_text="Running Processes"
@@ -95,36 +102,45 @@ class ProcessManagementFrame(ctk.CTkFrame):
             padx=20, pady=10,
             sticky="nsew"
         )
+
         self.table_frame.grid_columnconfigure(
             (0, 1, 2, 3, 4, 5),
             weight=1
         )
 
-        
+        # Process details
         self.details_label = ctk.CTkLabel(
             self,
             text="Select a process to view its details.",
-            font=("Arial", 13)
+            font=("Arial", 13),
+            wraplength=900
         )
         self.details_label.grid(
             row=4, column=0,
-            padx=20, pady=15, sticky="w"
+            padx=20, pady=15,
+            sticky="w"
         )
 
+        
         self.refresh_processes()
 
-   
+        # Start automatic refresh
+        self.after(5000, self.auto_refresh)
+
+    # Refresh process information
     def refresh_processes(self):
+
         self.processes = get_processes()
 
         self.counter.configure(
             text=f"Total Processes: {len(self.processes)}"
         )
 
-        self.display_processes(self.processes)
+        self.search_process()
 
- 
+    # Display process list
     def display_processes(self, processes):
+
         for widget in self.table_frame.winfo_children():
             widget.destroy()
 
@@ -134,17 +150,23 @@ class ProcessManagementFrame(ctk.CTkFrame):
         ]
 
         for column, heading in enumerate(headings):
+
             label = ctk.CTkLabel(
                 self.table_frame,
                 text=heading,
                 font=("Arial", 12, "bold")
             )
+
             label.grid(
-                row=0, column=column,
-                padx=8, pady=10, sticky="w"
+                row=0,
+                column=column,
+                padx=8,
+                pady=10,
+                sticky="w"
             )
 
         for row_number, process in enumerate(processes, start=1):
+
             values = [
                 process["pid"],
                 process["name"],
@@ -155,15 +177,19 @@ class ProcessManagementFrame(ctk.CTkFrame):
             ]
 
             for column, value in enumerate(values):
+
                 label = ctk.CTkLabel(
                     self.table_frame,
                     text=str(value),
                     font=("Arial", 11)
                 )
+
                 label.grid(
                     row=row_number,
                     column=column,
-                    padx=8, pady=6, sticky="w"
+                    padx=8,
+                    pady=6,
+                    sticky="w"
                 )
 
                 label.bind(
@@ -171,9 +197,12 @@ class ProcessManagementFrame(ctk.CTkFrame):
                     lambda event, p=process: self.show_details(p)
                 )
 
-    
+    # Search process by PID or name
     def search_process(self, event=None):
-        search_text = self.search_entry.get().lower().strip()
+
+        search_text = (
+            self.search_entry.get().lower().strip()
+        )
 
         filtered_processes = [
             process for process in self.processes
@@ -183,8 +212,11 @@ class ProcessManagementFrame(ctk.CTkFrame):
 
         self.display_processes(filtered_processes)
 
-    
+    # Show selected process details
     def show_details(self, process):
+
+        self.selected_process = process
+
         details = (
             f"PID: {process['pid']} | "
             f"Name: {process['name']} | "
@@ -202,6 +234,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
     def sort_processes(self, choice):
 
         if choice == "Sort by CPU":
+
             sorted_processes = sorted(
                 self.processes,
                 key=lambda p: float(p["cpu"]),
@@ -209,6 +242,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             )
 
         elif choice == "Sort by Memory":
+
             sorted_processes = sorted(
                 self.processes,
                 key=lambda p: float(p["memory"]),
@@ -216,6 +250,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
             )
 
         elif choice == "Sort by PID":
+
             sorted_processes = sorted(
                 self.processes,
                 key=lambda p: int(p["pid"])
@@ -225,3 +260,11 @@ class ProcessManagementFrame(ctk.CTkFrame):
             sorted_processes = self.processes
 
         self.display_processes(sorted_processes)
+
+    # refresh every 5 seconds
+    def auto_refresh(self):
+
+        self.refresh_processes()
+
+        self.after(5000, self.auto_refresh)
+
