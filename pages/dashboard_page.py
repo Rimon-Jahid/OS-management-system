@@ -145,7 +145,7 @@ class DashboardPage(ctk.CTkFrame):
                    ha="center", color="#e8f0fb", fontsize=8)
         f.draw_idle()
 
-        self.style(g, "PROCESS SNAPSHOT")
+        self.style(g, "PROCESS INFO")
         g.barh(["Processes"], [count], color=ORANGE, height=.38)
         g.text(count, 0, f"  {count:,}", color="#e8f0fb", va="center")
         g.set_xlim(0, max(10, count*1.22))

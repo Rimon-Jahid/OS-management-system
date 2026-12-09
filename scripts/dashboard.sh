@@ -1,5 +1,6 @@
 
 #!/usr/bin/env bash
+
 set -u
 printf "Time:      "; date '+%d %b %Y | %H:%M:%S'
 printf "Hostname:  "; hostname
