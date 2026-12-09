@@ -1,6 +1,3 @@
-
-"""Service Management — Real service monitoring with safe demo controls."""
-
 from datetime import datetime
 import customtkinter as ctk
 
@@ -34,7 +31,6 @@ class ServiceManagementPage(ctk.CTkFrame):
             "OPERATIONS  /  SERVICE MANAGEMENT",
         )
 
-        # ================= SUMMARY =================
 
         summary = ctk.CTkFrame(
             self,
@@ -62,14 +58,13 @@ class ServiceManagementPage(ctk.CTkFrame):
             "Read-only + Demo", PURPLE
         )
 
-        # ================= PANELS =================
 
         panels = ctk.CTkFrame(self, fg_color="transparent")
         panels.pack(fill="x", pady=(0, 14))
 
         panels.grid_columnconfigure((0, 1), weight=1, uniform="panels")
 
-        # ---------- REAL SERVICE PANEL ----------
+
 
         real_panel = ctk.CTkFrame(
             panels,
@@ -122,7 +117,6 @@ class ServiceManagementPage(ctk.CTkFrame):
             command=self.check_status,
         ).pack(fill="x", padx=17, pady=(5, 17))
 
-        # ---------- DEMO SERVICE PANEL ----------
 
         demo_panel = ctk.CTkFrame(
             panels,
@@ -226,7 +220,6 @@ class ServiceManagementPage(ctk.CTkFrame):
             row=0, column=1, padx=4, sticky="ew"
         )
 
-        # ================= OUTPUT =================
 
         toolbar = ctk.CTkFrame(
             self, fg_color="transparent"
@@ -269,8 +262,6 @@ class ServiceManagementPage(ctk.CTkFrame):
         )
 
         self.update_demo_display()
-
-    # ================= UI HELPERS =================
 
     def _summary_item(self, parent, column, heading, value, color):
         frame = ctk.CTkFrame(
@@ -319,7 +310,6 @@ class ServiceManagementPage(ctk.CTkFrame):
         previous = self.output.get("1.0", "end").strip()
         self.write_output(previous + "\n\n" + message)
 
-    # ================= REAL SERVICE FUNCTIONS =================
 
     def execute_script(self, action, service_name=None):
         try:
@@ -328,7 +318,6 @@ class ServiceManagementPage(ctk.CTkFrame):
             if service_name:
                 args.append(service_name)
 
-            # Uses the existing service_management.sh file.
             result = run_script("service_management.sh", *args)
 
             output = result.stdout.strip()
@@ -361,7 +350,6 @@ class ServiceManagementPage(ctk.CTkFrame):
             )
 
     def view_services(self):
-        # Original Bash behavior: no argument lists all services.
         self.execute_script("list")
 
     def check_status(self):
@@ -375,10 +363,9 @@ class ServiceManagementPage(ctk.CTkFrame):
             )
             return
 
-        # Original Bash behavior: status + service name.
+
         self.execute_script("status", service_name)
 
-    # ================= DEMO FUNCTIONS =================
 
     def update_demo_display(self, choice=None):
         name = self.demo_menu.get()

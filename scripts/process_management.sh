@@ -1,14 +1,12 @@
 
 #!/bin/bash
 
-
 printf "PID\tNAME\tUSER\tCPU\tMEMORY\tSTATUS\n"
-
 OS_TYPE="$(uname -s)"
 
 if [ "$OS_TYPE" = "Darwin" ]; then
 
-    # macOS
+# macOS    
     ps -axo pid=,comm=,user=,%cpu=,%mem=,state= |
     awk '
     BEGIN {

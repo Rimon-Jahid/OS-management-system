@@ -1,9 +1,6 @@
-
 #!/bin/bash
 set -euo pipefail
 
-# Cross-platform Process Control
-# Supported: macOS and Linux / Ubuntu
 
 OS_TYPE="$(uname -s)"
 
@@ -12,7 +9,6 @@ show_usage() {
     echo "Operations: list, search, details, monitor, terminate, suspend, resume"
 }
 
-# ---------------- PROCESS LIST ----------------
 
 get_process_list() {
     LC_ALL=C ps -A \
@@ -53,7 +49,6 @@ check_protected() {
     fi
 }
 
-# ---------------- OPERATIONS ----------------
 
 operation="${1:-}"
 

@@ -3,10 +3,6 @@ import customtkinter as ctk
 import psutil
 
 
-# =========================================================
-# PROJECT THEME — kept consistent with the original module
-# =========================================================
-
 BG = "#080f1d"
 PANEL = "#101d30"
 ROW_ALT = "#14243a"
@@ -30,10 +26,6 @@ SELECTED = "#174653"
 MAX_PROCESSES = 20
 REFRESH_INTERVAL = 5000
 
-
-# =========================================================
-# PROCESS DATA
-# =========================================================
 
 def numeric_value(value):
     """Convert a displayed value safely into a number."""
@@ -81,7 +73,7 @@ def get_processes():
             "_started": started,
         }
 
-        # Keep only the newest 20 instead of storing every process.
+       
         if len(latest_processes) < MAX_PROCESSES:
             heapq.heappush(
                 latest_processes,
@@ -103,10 +95,6 @@ def get_processes():
 
     return processes, total_running
 
-
-# =========================================================
-# PROCESS MANAGEMENT PAGE
-# =========================================================
 
 class ProcessManagementFrame(ctk.CTkFrame):
 
@@ -137,9 +125,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
         self.refresh_processes()
         self.schedule_refresh()
 
-    # =====================================================
-    # HEADER
-    # =====================================================
+
 
     def create_header(self):
         header = ctk.CTkFrame(self, fg_color="transparent")
@@ -211,10 +197,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
         label.pack(anchor="w", pady=(3, 0))
         return label
 
-    # =====================================================
-    # TOOLBAR
-    # =====================================================
-
     def create_toolbar(self):
         toolbar = ctk.CTkFrame(self, fg_color="transparent")
         toolbar.grid(
@@ -268,10 +250,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
         )
         self.sort_option.grid(row=0, column=2, padx=5)
         self.sort_option.set("Sort by CPU")
-
-    # =====================================================
-    # PROCESS TABLE
-    # =====================================================
 
     def create_process_table(self):
         self.table_frame = ctk.CTkFrame(
@@ -337,8 +315,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
                 sticky="ew"
             )
 
-        # Create exactly 20 rows once. Refreshes update existing labels
-        # instead of destroying and recreating up to 120 widgets.
         for row_number in range(MAX_PROCESSES):
             background = ROW_ALT if row_number % 2 == 1 else PANEL
             labels = []
@@ -414,10 +390,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
                 for label in labels:
                     label.configure(text="", fg_color=PANEL)
 
-    # =====================================================
-    # DETAILS PANEL
-    # =====================================================
-
     def create_details_panel(self):
         self.details_frame = ctk.CTkFrame(
             self,
@@ -472,10 +444,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
         )
         self.details_label.configure(text=details, text_color=TEXT)
 
-    # =====================================================
-    # SEARCH
-    # =====================================================
-
     def search_process(self, event=None):
         search_text = self.search_entry.get().lower().strip()
 
@@ -488,10 +456,7 @@ class ProcessManagementFrame(ctk.CTkFrame):
 
         self.display_processes(self.apply_sorting(filtered))
 
-    # =====================================================
-    # SORTING
-    # =====================================================
-
+    
     def apply_sorting(self, processes):
         if self.current_sort == "Sort by CPU":
             return sorted(
@@ -518,10 +483,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
     def sort_processes(self, choice):
         self.current_sort = choice
         self.search_process()
-
-    # =====================================================
-    # REFRESH
-    # =====================================================
 
     def refresh_processes(self):
         try:
@@ -576,10 +537,6 @@ class ProcessManagementFrame(ctk.CTkFrame):
         self.refresh_processes()
         self.schedule_refresh()
 
-    # =====================================================
-    # CLEANUP
-    # =====================================================
-
     def destroy(self):
         if self.refresh_job is not None:
             try:
@@ -590,9 +547,5 @@ class ProcessManagementFrame(ctk.CTkFrame):
 
         super().destroy()
 
-
-# =========================================================
-# COMPATIBILITY ALIASES — keep main.py imports working
-# =========================================================
 
 ProcessManagementPage = ProcessManagementFrame

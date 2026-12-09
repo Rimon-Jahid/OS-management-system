@@ -48,7 +48,7 @@ class DashboardPage(ctk.CTkFrame):
             font=ctk.CTkFont(size=10, weight="bold"))
         self.status.pack(anchor="w", pady=(0, 8))
 
-        # Shell script output
+      
         box = ctk.CTkFrame(self, fg_color=PANEL, corner_radius=14,
                            border_width=1, border_color=BORDER)
         box.pack(fill="x", pady=(0, 10))

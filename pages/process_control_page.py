@@ -1,18 +1,3 @@
-
-"""
-Process Control Page
-Optimized version for DIU Windows System Manager.
-
-- Displays only the latest 20 active processes.
-- Runs shell operations in background threads.
-- Keeps the GUI responsive.
-- Preserves existing features and UI design.
-- Compatible with macOS and Linux / Ubuntu.
-
-Save as: pages/process_control_page.py
-Bash file: scripts/process_control.sh
-"""
-
 import os
 import queue
 import subprocess
@@ -24,17 +9,10 @@ from tkinter import messagebox
 import customtkinter as ctk
 
 
-# ================================================================
-# CONFIGURATION
-# ================================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 MAX_PROCESSES = 20
 
-
-# ================================================================
-# SHELL SCRIPT DISCOVERY
-# ================================================================
 
 def _find_shell_script():
     """Find the Bash script using common project locations."""
@@ -78,9 +56,6 @@ def _find_shell_script():
 SHELL_FILE = _find_shell_script()
 
 
-# ================================================================
-# PYTHON - BASH COMMUNICATION
-# ================================================================
 
 def _run_shell(operation, *args, timeout=15):
     """Execute a Bash operation."""
@@ -125,9 +100,6 @@ def _run_shell(operation, *args, timeout=15):
         raise RuntimeError(str(error))
 
 
-# ================================================================
-# PROCESS DATA HELPERS
-# ================================================================
 
 def _validate_pid(pid):
 
@@ -198,9 +170,6 @@ def _latest_running(processes):
     return active[-MAX_PROCESSES:]
 
 
-# ================================================================
-# PUBLIC PROCESS CONTROL API
-# ================================================================
 
 def get_processes():
 
@@ -316,7 +285,6 @@ def resume_process(pid):
     }
 
 
-# Backward compatibility
 
 get_all_processes = get_processes
 find_processes = search_processes
@@ -327,13 +295,8 @@ suspend_process_by_id = suspend_process
 resume_process_by_id = resume_process
 
 
-# ================================================================
-# PROCESS CONTROL GUI
-# ================================================================
-
 class ProcessControlPage(ctk.CTkFrame):
 
-    # Original theme
 
     BG = "#080f1d"
     PANEL = "#101d30"
@@ -379,7 +342,7 @@ class ProcessControlPage(ctk.CTkFrame):
 
         self.destroyed = False
 
-        # Background task communication
+
         self.results = queue.Queue()
         self.active_tasks = set()
 
@@ -394,15 +357,10 @@ class ProcessControlPage(ctk.CTkFrame):
         self._create_process_table()
         self._create_action_panel()
 
-        # Start background result checking
-        self._schedule_poll()
 
-        # Load processes without freezing the GUI
+        self._schedule_poll()
         self.refresh_processes()
 
-    # ============================================================
-    # BACKGROUND TASK MANAGER
-    # ============================================================
 
     def _start_task(self, key, function, callback):
 
@@ -462,9 +420,7 @@ class ProcessControlPage(ctk.CTkFrame):
 
         self._schedule_poll()
 
-    # ============================================================
-    # HEADER
-    # ============================================================
+
 
     def _create_header(self):
 
@@ -512,9 +468,7 @@ class ProcessControlPage(ctk.CTkFrame):
             sticky="w",
         )
 
-    # ============================================================
-    # TOOLBAR
-    # ============================================================
+  
 
     def _create_toolbar(self):
 
@@ -572,9 +526,7 @@ class ProcessControlPage(ctk.CTkFrame):
             toolbar, "Refresh", self.refresh_processes, 85
         ).grid(row=0, column=3, padx=(4, 12), pady=12)
 
-    # ============================================================
-    # PROCESS TABLE
-    # ============================================================
+
 
     def _create_process_table(self):
 
@@ -698,12 +650,11 @@ class ProcessControlPage(ctk.CTkFrame):
             sticky="w",
         )
 
-        # Reuse existing table widgets instead of recreating them
         self.row_widgets = []
 
     def render_processes(self):
 
-        # Remove old rows only when the number of rows changes
+        
         if len(self.row_widgets) != len(self.processes):
 
             for row in self.row_widgets:
@@ -835,10 +786,6 @@ class ProcessControlPage(ctk.CTkFrame):
         self.selected_pid = pid
         self.render_processes()
 
-    # ============================================================
-    # REFRESH AND SEARCH
-    # ============================================================
-
     def refresh_processes(self):
 
         if self.destroyed:
@@ -921,10 +868,7 @@ class ProcessControlPage(ctk.CTkFrame):
         self.search_entry.delete(0, "end")
         self.refresh_processes()
 
-    # ============================================================
-    # PROCESS SELECTION
-    # ============================================================
-
+   
     def _require_selection(self):
 
         if self.selected_pid is None:
@@ -939,10 +883,7 @@ class ProcessControlPage(ctk.CTkFrame):
 
         return True
 
-    # ============================================================
-    # PROCESS ACTIONS
-    # ============================================================
-
+  
     def _run_action(self, function, title):
 
         self.status_label.configure(
@@ -1021,10 +962,7 @@ class ProcessControlPage(ctk.CTkFrame):
             "Process Resumption",
         )
 
-    # ============================================================
-    # PROCESS DETAILS
-    # ============================================================
-
+   
     def show_details(self):
 
         if not self._require_selection():
@@ -1098,10 +1036,6 @@ class ProcessControlPage(ctk.CTkFrame):
 
         details_box.configure(state="disabled")
         window.focus()
-
-    # ============================================================
-    # PROCESS MONITORING
-    # ============================================================
 
     def toggle_monitoring(self):
 
@@ -1218,10 +1152,6 @@ class ProcessControlPage(ctk.CTkFrame):
 
             self.cycle_id = None
 
-    # ============================================================
-    # ACTION PANEL
-    # ============================================================
-
     def _create_action_panel(self):
 
         panel = ctk.CTkFrame(
@@ -1330,10 +1260,6 @@ class ProcessControlPage(ctk.CTkFrame):
             text_color="#e8f0fb",
         )
 
-    # ============================================================
-    # NAVIGATION
-    # ============================================================
-
     def on_hide(self):
 
         if self.monitoring:
@@ -1356,9 +1282,6 @@ class ProcessControlPage(ctk.CTkFrame):
         if not self.destroyed:
             self.refresh_processes()
 
-    # ============================================================
-    # CLEANUP
-    # ============================================================
 
     def destroy(self):
 
@@ -1378,8 +1301,5 @@ class ProcessControlPage(ctk.CTkFrame):
                 self.poll_id = None
 
         super().destroy()
-
-
-# Backward compatibility
 
 ProcessControlView = ProcessControlPage
