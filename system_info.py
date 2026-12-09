@@ -1,9 +1,8 @@
 import customtkinter as ctk
-import platform
 import psutil
-import socket
+import platform
 import subprocess
-from datetime import datetime
+import os
 
 
 class SystemInfoFrame(ctk.CTkFrame):
@@ -33,120 +32,66 @@ class SystemInfoFrame(ctk.CTkFrame):
 
         self.display_system_info()
 
-    def get_size(self, bytes_val, suffix="B"):
-        factor = 1024
-        for unit in ["", "K", "M", "G", "T", "P"]:
-            if bytes_val < factor:
-                return f"{bytes_val:.2f} {unit}{suffix}"
-            bytes_val /= factor
-        return f"{bytes_val:.2f} P{suffix}"
+    def get_size(self, bytes_val):
+        for unit in ["B", "KB", "MB", "GB", "TB"]:
+            if bytes_val < 1024:
+                return f"{bytes_val:.2f} {unit}"
+            bytes_val /= 1024
+        return f"{bytes_val:.2f} PB"
 
-    def get_cpu_model(self):
+    def run_bash_script(self):
+        sh_data = {}
+        script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "system_info.sh")
         try:
-            if platform.system() == "Linux":
-                with open("/proc/cpuinfo", "r") as f:
-                    for line in f:
-                        if "model name" in line:
-                            return line.split(":")[1].strip()
-            elif platform.system() == "Windows":
-                output = subprocess.check_output(
-                    "wmic cpu get name", shell=True
-                ).decode().split("\n")
-                if len(output) > 1 and output[1].strip():
-                    return output[1].strip()
-        except Exception:
-            pass
-        return platform.processor() or "Unknown Processor"
-
-    def get_gpu_and_board_info(self):
-        gpu_info = "N/A"
-        board_info = "N/A"
-        try:
-            if platform.system() == "Linux":
-                lspci = subprocess.check_output("lspci | grep -iE 'vga|3d|display'", shell=True).decode().strip()
-                if lspci:
-                    gpu_info = lspci.split(":")[-1].strip()
-                with open("/sys/devices/virtual/dmi/id/product_name", "r") as f:
-                    board_info = f.read().strip()
-            elif platform.system() == "Windows":
-                gpu_out = subprocess.check_output(
-                    "wmic path win32_VideoController get name", shell=True
-                ).decode().split("\n")
-                if len(gpu_out) > 1 and gpu_out[1].strip():
-                    gpu_info = gpu_out[1].strip()
-
-                board_out = subprocess.check_output(
-                    "wmic baseboard get product", shell=True
-                ).decode().split("\n")
-                if len(board_out) > 1 and board_out[1].strip():
-                    board_info = board_out[1].strip()
-        except Exception:
-            pass
-        return gpu_info, board_info
-
-    def get_ip_address(self):
-        try:
-            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            s.connect(("8.8.8.8", 80))
-            ip = s.getsockname()[0]
-            s.close()
-            return ip
-        except Exception:
-            return "127.0.0.1"
+            output = subprocess.check_output(["bash", script_path], text=True)
+            for line in output.strip().split("\n"):
+                if "=" in line:
+                    key, value = line.split("=", 1)
+                    sh_data[key.strip()] = value.strip()
+        except Exception as e:
+            sh_data["ERROR"] = str(e)
+        return sh_data
 
     def get_all_info(self):
-        uname = platform.uname()
+        sh = self.run_bash_script()
         svmem = psutil.virtual_memory()
         swap = psutil.swap_memory()
         cpufreq = psutil.cpu_freq()
-        boot_time = datetime.fromtimestamp(psutil.boot_time()).strftime("%Y-%m-%d %H:%M:%S")
-        gpu_info, board_info = self.get_gpu_and_board_info()
 
         os_details = {
-            "OS Name": f"{uname.system} {uname.release}",
-            "OS Version": uname.version[:45] + "..." if len(uname.version) > 45 else uname.version,
-            "Architecture": uname.machine,
-            "Host Name": uname.node,
-            "IP Address": self.get_ip_address(),
-            "Boot Time": boot_time
+            "OS Name (from .sh)": sh.get("OS_NAME", platform.system()),
+            "Architecture (from .sh)": sh.get("ARCHITECTURE", platform.machine()),
+            "Host Name (from .sh)": sh.get("HOST_NAME", platform.node()),
+            "IP Address (from .sh)": sh.get("IP_ADDRESS", "127.0.0.1"),
+            "Boot Time (from .sh)": sh.get("BOOT_TIME", "N/A")
         }
 
         cpu_details = {
-            "Processor Model": self.get_cpu_model(),
-            "Physical Cores": psutil.cpu_count(logical=False) or "N/A",
-            "Logical Threads": psutil.cpu_count(logical=True) or "N/A",
-            "Current Frequency": f"{cpufreq.current:.2f} MHz" if cpufreq else "N/A",
-            "Max Frequency": f"{cpufreq.max:.2f} MHz" if (cpufreq and cpufreq.max) else "N/A",
-            "CPU Usage": f"{psutil.cpu_percent(interval=0.2)}%"
+            "Processor Model (from .sh)": sh.get("CPU_MODEL", "Unknown"),
+            "Total Cores (from .sh)": sh.get("CPU_CORES", "N/A"),
+            "Physical Cores (psutil)": psutil.cpu_count(logical=False) or "N/A",
+            "Current Frequency (psutil)": f"{cpufreq.current:.2f} MHz" if cpufreq else "N/A",
+            "Live CPU Usage (psutil)": f"{psutil.cpu_percent(interval=0.2)}%"
         }
 
         ram_details = {
-            "Total RAM": self.get_size(svmem.total),
-            "Available RAM": self.get_size(svmem.available),
-            "Used RAM": f"{self.get_size(svmem.used)} ({svmem.percent}%)",
-            "Swap Memory Total": self.get_size(swap.total),
-            "Swap Memory Used": f"{self.get_size(swap.used)} ({swap.percent}%)"
+            "Total RAM (psutil)": self.get_size(svmem.total),
+            "Available RAM (psutil)": self.get_size(svmem.available),
+            "Used RAM (psutil)": f"{self.get_size(svmem.used)} ({svmem.percent}%)",
+            "Swap Total (psutil)": self.get_size(swap.total),
+            "Swap Used (psutil)": f"{self.get_size(swap.used)} ({swap.percent}%)"
         }
 
-        disk_details = {}
-        for partition in psutil.disk_partitions():
-            if "loop" in partition.device or "/snap" in partition.mountpoint:
-                continue
-            try:
-                usage = psutil.disk_usage(partition.mountpoint)
-                label = f"Drive ({partition.mountpoint})"
-                disk_details[label] = (
-                    f"Total: {self.get_size(usage.total)} | "
-                    f"Used: {self.get_size(usage.used)} ({usage.percent}%) | "
-                    f"Free: {self.get_size(usage.free)} [{partition.fstype}]"
-                )
-            except PermissionError:
-                continue
+        disk_usage = psutil.disk_usage("/")
+        disk_details = {
+            "Root Disk via Bash (.sh)": sh.get("ROOT_DISK", "N/A"),
+            "Root Disk via psutil": f"Total: {self.get_size(disk_usage.total)} | Free: {self.get_size(disk_usage.free)}"
+        }
 
         hardware_details = {
-            "System / Motherboard": board_info,
-            "Graphics (GPU)": gpu_info,
-            "Python Version": platform.python_version()
+            "System / Board (from .sh)": sh.get("MOTHERBOARD", "N/A"),
+            "Graphics / GPU (from .sh)": sh.get("GPU", "N/A"),
+            "Python Version (platform)": platform.python_version()
         }
 
         return {
@@ -167,13 +112,12 @@ class SystemInfoFrame(ctk.CTkFrame):
             card = ctk.CTkFrame(self.scroll_frame, corner_radius=10)
             card.pack(fill="x", pady=8, padx=5)
 
-            cat_label = ctk.CTkLabel(
+            ctk.CTkLabel(
                 card,
                 text=category,
                 font=("Arial", 16, "bold"),
                 text_color="#3B8ED0"
-            )
-            cat_label.pack(anchor="w", padx=15, pady=(10, 5))
+            ).pack(anchor="w", padx=15, pady=(10, 5))
 
             for key, value in details.items():
                 row = ctk.CTkFrame(card, fg_color="transparent")
@@ -183,7 +127,7 @@ class SystemInfoFrame(ctk.CTkFrame):
                     row,
                     text=f"{key}:",
                     font=("Arial", 13, "bold"),
-                    width=180,
+                    width=210,
                     anchor="w"
                 ).pack(side="left")
 
@@ -192,7 +136,7 @@ class SystemInfoFrame(ctk.CTkFrame):
                     text=str(value),
                     font=("Arial", 13),
                     anchor="w",
-                    wraplength=450,
+                    wraplength=430,
                     justify="left"
                 ).pack(side="left", padx=10)
 
@@ -208,9 +152,10 @@ if __name__ == "__main__":
 
     app = ctk.CTk()
     app.geometry("780x600")
-    app.title("Module 5: System Information")
+    app.title("Module 5: System Information (Bash + psutil)")
 
     frame = SystemInfoFrame(app)
     frame.pack(fill="both", expand=True)
 
     app.mainloop()
+
